@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
@@ -13,7 +13,11 @@ export class AuthController {
 
   @Post('admin/login') adminLogin(@Body() dto: AdminLoginDto) { return this.auth.adminLogin(dto); }
 
-  @Post('logout') logout() { return { loggedOut: true }; }
+  @Post('logout')
+  @HttpCode(204)
+  @ApiBearerAuth()
+  @UseGuards(AuthGuard('jwt'))
+  logout() { return undefined; }
 
   @Get('me')
   @ApiBearerAuth()

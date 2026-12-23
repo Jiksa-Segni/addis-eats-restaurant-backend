@@ -19,14 +19,12 @@ export class AuthService implements OnModuleInit {
   async signIn(dto: SignInDto) {
     const phone = dto.phone.replace(/\D/g, '');
     let customer = this.store.db.customers.find((entry) => entry.phone === phone);
-    const passwordHash = dto.password ? await bcrypt.hash(dto.password, 12) : undefined;
     if (customer) {
       customer.name = dto.name.trim();
     } else {
-      customer = { name: dto.name.trim(), phone, createdAt: new Date().toISOString(), ...(passwordHash ? { passwordHash } : {}) } as { name: string; phone: string; createdAt: string; passwordHash?: string };
-      (this.store.db.customers as Array<{ name: string; phone: string; createdAt: string; passwordHash?: string }>).push(customer);
+      customer = { name: dto.name.trim(), phone, createdAt: new Date().toISOString() };
+      this.store.db.customers.push(customer);
     }
-    if (passwordHash) (customer as { passwordHash?: string }).passwordHash = passwordHash;
     this.store.save();
 
     const payload = { sub: phone, role: 'customer', name: customer.name, phone };
