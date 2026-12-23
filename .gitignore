@@ -7,3 +7,5 @@ dist/
 data/db.json
 public/uploads/*
 coverage/
+
+*.tsbuildinfo
