@@ -1,9 +1,9 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../common/roles.decorator';
 import { RolesGuard } from '../common/roles.guard';
-import { CreateOrderDto, UpdateOrderStatusDto } from './dto';
+import { CreateOrderDto, OrderFilterDto, UpdateOrderStatusDto } from './dto';
 import { OrdersService } from './orders.service';
 
 @ApiTags('Orders')
@@ -22,7 +22,7 @@ export class OrdersController {
 
   @Get()
   @Roles('admin') @UseGuards(AuthGuard('jwt'), RolesGuard)
-  all(@Query('status') status?: string, @Query('area') area?: string) { return this.orders.all(status, area); }
+  all(@Query() filter: OrderFilterDto) { return this.orders.all(filter.status, filter.area); }
 
   @Get(':id')
   @UseGuards(AuthGuard('jwt'))
@@ -33,6 +33,7 @@ export class OrdersController {
   updateStatus(@Param('id') id: string, @Body() dto: UpdateOrderStatusDto) { return this.orders.updateStatus(id, dto); }
 
   @Delete(':id')
+  @HttpCode(204)
   @Roles('admin') @UseGuards(AuthGuard('jwt'), RolesGuard)
   remove(@Param('id') id: string) { this.orders.remove(id); return undefined; }
 }

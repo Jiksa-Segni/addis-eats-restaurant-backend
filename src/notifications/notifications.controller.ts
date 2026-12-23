@@ -1,4 +1,4 @@
-import { Controller, Delete, Get, Param, Patch, Req, UseGuards } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param, Patch, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../common/roles.decorator';
@@ -19,5 +19,7 @@ export class NotificationsController {
 
   @Patch(':id/read') readOne(@Param('id') id: string, @Req() request: { user: { phone: string } }) { return this.notifications.readOne(id, request.user.phone); }
 
-  @Delete() clear(@Req() request: { user: { phone: string } }) { this.notifications.clear(request.user.phone); return undefined; }
+  @Delete()
+  @HttpCode(204)
+  clear(@Req() request: { user: { phone: string } }) { this.notifications.clear(request.user.phone); return undefined; }
 }

@@ -1,11 +1,11 @@
-import { Body, Controller, Delete, Get, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Query, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
 import { Roles } from '../common/roles.decorator';
 import { RolesGuard } from '../common/roles.guard';
-import { DishDto } from './dto';
+import { DishDto, DishFilterDto } from './dto';
 import { DishesService } from './dishes.service';
 
 @ApiTags('Dishes')
@@ -13,7 +13,7 @@ import { DishesService } from './dishes.service';
 export class DishesController {
   constructor(private readonly dishes: DishesService) {}
 
-  @Get() findAll(@Query('category') category?: string, @Query('search') search?: string) { return this.dishes.findAll(category, search); }
+  @Get() findAll(@Query() filter: DishFilterDto) { return this.dishes.findAll(filter.category, filter.search); }
 
   @Get(':id') findOne(@Param('id') id: string) { return this.dishes.findOne(id); }
 
@@ -38,6 +38,7 @@ export class DishesController {
   update(@Param('id') id: string, @Body() dto: DishDto) { return this.dishes.update(id, dto); }
 
   @Delete(':id')
+  @HttpCode(204)
   @ApiBearerAuth()
   @Roles('admin')
   @UseGuards(AuthGuard('jwt'), RolesGuard)
